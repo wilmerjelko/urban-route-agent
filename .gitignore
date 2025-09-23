@@ -1,13 +1,19 @@
-# Ignorar entorno virtual
+# Entorno virtual de Python
 venv/
 
-# Ignorar archivos compilados de Python
+# Archivos compilados de Python
 __pycache__/
 *.pyc
 
-# Ignorar configuraciones locales de VS Code
-.vscode/
-
-# Ignorar archivos temporales
+# Archivos temporales y de sistema
 *.log
 *.tmp
+.DS_Store
+Thumbs.db
+
+# Archivos de configuración de VSCode
+.vscode/
+
+# Datos grandes o sensibles (agrega aquí si tienes)
+# data/*.csv
+# data/*.xlsx
