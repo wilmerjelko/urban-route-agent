@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Simulador de Rutas Urbanas</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>Simulador de tráfico urbano</h1>
+    <form method="POST">
+        <label for="origin">Origen:</label>
+        <input type="text" name="origin" required>
+        <label for="destination">Destino:</label>
+        <input type="text" name="destination" required>
+        <button type="submit">Simular ruta</button>
+    </form>
+
+    {% if result %}
+        <div class="result">
+            <h2>Ruta sugerida:</h2>
+            <p>{{ result }}</p>
+        </div>
+    {% endif %}
+
+    {% if map_html %}
+        <div class="map">
+            {{ map_html|safe }}
+        </div>
+    {% endif %}
+</body>
+</html>
