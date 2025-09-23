@@ -1,0 +1,6 @@
+{
+  "routes": [
+    {"origin": "A", "destination": "B", "distance": 10},
+    {"origin": "C", "destination": "D", "distance": 5}
+  ]
+}
