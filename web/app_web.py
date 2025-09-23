@@ -1,5 +1,6 @@
-# web/app_web.py
 
+# Este archivo lo hice para levantar la app web con Flask y mostrar rutas en el mapa.
+# Aquí conecto todo: el grafo, la búsqueda y la visualización.
 
 import sys
 import os
@@ -15,14 +16,20 @@ G = cargar_grafo()
 
 @app.route("/", methods=["GET", "POST"])
 def index():
+    """
+    Vista principal de la app web. Aquí el usuario ingresa origen y destino,
+    y se muestra la ruta óptima en el mapa.
+    """
     result = None
     map_html = None
     if request.method == "POST":
-        origen = request.form["origin"]
-        destino = request.form["destination"]
-        # Buscar nodos más cercanos a los puntos ingresados
+        origen = request.form.get("origin", "")
+        destino = request.form.get("destination", "")
         try:
-            # Convertir a float si se ingresan coordenadas
+            # Validación básica de entrada
+            if not origen or not destino:
+                raise ValueError("Debes ingresar ambos puntos.")
+            # Si se ingresan coordenadas
             if "," in origen and "," in destino:
                 lat_o, lon_o = map(float, origen.split(","))
                 lat_d, lon_d = map(float, destino.split(","))
@@ -33,15 +40,17 @@ def index():
                 nodo_origen = int(origen)
                 nodo_destino = int(destino)
             ruta = buscar_ruta_dijkstra(G, nodo_origen, nodo_destino)
-            result = f"Ruta óptima entre {nodo_origen} y {nodo_destino} ({len(ruta)} pasos)"
-
-            import folium
-            puntos = [(G.nodes[n]['y'], G.nodes[n]['x']) for n in ruta]
-            m = folium.Map(location=puntos[0], zoom_start=15)
-            folium.Marker(puntos[0], popup="Origen", icon=folium.Icon(color='green')).add_to(m)
-            folium.Marker(puntos[-1], popup="Destino", icon=folium.Icon(color='red')).add_to(m)
-            folium.PolyLine(puntos, color="blue", weight=5, opacity=0.7).add_to(m)
-            map_html = m._repr_html_()
+            if ruta:
+                result = f"Ruta óptima entre {nodo_origen} y {nodo_destino} ({len(ruta)} pasos)"
+                import folium
+                puntos = [(G.nodes[n]['y'], G.nodes[n]['x']) for n in ruta]
+                m = folium.Map(location=puntos[0], zoom_start=15)
+                folium.Marker(puntos[0], popup="Origen", icon=folium.Icon(color='green')).add_to(m)
+                folium.Marker(puntos[-1], popup="Destino", icon=folium.Icon(color='red')).add_to(m)
+                folium.PolyLine(puntos, color="blue", weight=5, opacity=0.7).add_to(m)
+                map_html = m._repr_html_()
+            else:
+                result = "No se pudo encontrar una ruta válida."
         except Exception as e:
             result = f"Error: {e}"
     return render_template("index.html", result=result, map_html=map_html)
