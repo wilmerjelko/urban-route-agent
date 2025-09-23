@@ -47,9 +47,3 @@ tests/
 - NetworkX
 - Folium
 - scikit-learn
-
-## Notas
-- El proyecto está pensado para experimentar y aprender sobre IA aplicada a movilidad urbana.
-- Puedes adaptar el código para otros distritos o ciudades cambiando el parámetro en `osm_data.py`.
-- Si tienes dudas, revisa los comentarios en el código o escríbeme.
-
