@@ -1,0 +1,13 @@
+# Ignorar entorno virtual
+venv/
+
+# Ignorar archivos compilados de Python
+__pycache__/
+*.pyc
+
+# Ignorar configuraciones locales de VS Code
+.vscode/
+
+# Ignorar archivos temporales
+*.log
+*.tmp
