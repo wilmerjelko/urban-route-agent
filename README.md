@@ -41,6 +41,17 @@ tests/
    ```
 4. Abre tu navegador en [http://localhost:5000](http://localhost:5000) y prueba rutas usando coordenadas o IDs de nodos.
 
+## Despliegue con Docker
+
+Si quieres probar el proyecto en cualquier máquina sin instalar dependencias manualmente, puedes usar Docker:
+
+```bash
+docker build -t urban-route-agent .
+docker run -p 5000:5000 urban-route-agent
+```
+
+Esto levantará la app en http://localhost:5000
+
 ## Dependencias principales
 - Flask
 - OSMnx
