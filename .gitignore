@@ -1,19 +1,62 @@
-# Entorno virtual de Python
+# ==========================
+# ENTORNOS Y DEPENDENCIAS
+# ==========================
 venv/
+.env
+*.env
+*.venv
 
-# Archivos compilados de Python
+# ==========================
+# PYTHON
+# ==========================
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+*.pdb
+*.egg-info/
+*.egg
+*.manifest
+*.spec
 
-# Archivos temporales y de sistema
+# ==========================
+# LOGS Y TEMPORALES
+# ==========================
 *.log
 *.tmp
+*.bak
+*.swp
+*.swo
+
+# ==========================
+# SISTEMA / EDITORES
+# ==========================
 .DS_Store
 Thumbs.db
-
-# Archivos de configuración de VSCode
 .vscode/
+.idea/
 
-# Datos grandes o sensibles (agrega aquí si tienes)
-# data/*.csv
-# data/*.xlsx
+# ==========================
+# TESTING
+# ==========================
+.coverage
+.pytest_cache/
+htmlcov/
+
+# ==========================
+# DATOS / MODELOS PESADOS
+# ==========================
+data/*.csv
+data/*.xlsx
+data/*.json
+*.graphml
+*.pickle
+*.joblib
+*.h5
+*.pkl
+
+# ==========================
+# DOCKER
+# ==========================
+*.pid
+*.tar
