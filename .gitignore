@@ -60,3 +60,6 @@ data/*.json
 # ==========================
 *.pid
 *.tar
+
+# Caché de descargas de OSMnx
+cache/
