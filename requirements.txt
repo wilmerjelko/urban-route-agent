@@ -3,6 +3,7 @@ certifi==2025.8.3
 charset-normalizer==3.4.3
 click==8.3.0
 Flask==3.1.2
+folium==0.20.0
 geopandas==1.1.1
 idna==3.10
 iniconfig==2.1.0
@@ -22,6 +23,7 @@ pytest==8.4.2
 python-dateutil==2.9.0.post0
 pytz==2025.2
 requests==2.32.5
+scikit-learn==1.7.2
 shapely==2.1.1
 six==1.17.0
 tzdata==2025.2

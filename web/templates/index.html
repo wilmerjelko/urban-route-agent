@@ -4,22 +4,28 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Simulador de Rutas Urbanas</title>
+    <title>Planificador de rutas urbanas</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-    <h1>Simulador de tráfico urbano</h1>
+    <h1>Planificador de rutas urbanas — San Isidro</h1>
     <form method="POST">
         <label for="origin">Origen:</label>
         <input type="text" name="origin" required placeholder="Ej: -12.0989,-77.0508 o ID de nodo">
         <label for="destination">Destino:</label>
         <input type="text" name="destination" required placeholder="Ej: -12.0988,-77.0501 o ID de nodo">
-        <button type="submit">Simular ruta</button>
+        <label for="algorithm">Algoritmo:</label>
+        <select name="algorithm" id="algorithm">
+            {% for clave, nombre in nombres.items() %}
+            <option value="{{ clave }}" {% if clave == algoritmo %}selected{% endif %}>{{ nombre }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Buscar ruta</button>
     </form>
 
     {% if result %}
         <div class="result">
-            <h2>Ruta sugerida:</h2>
+            <h2>Resultado:</h2>
             <p>{{ result }}</p>
         </div>
     {% endif %}

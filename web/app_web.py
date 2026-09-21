@@ -1,59 +1,72 @@
-
-# Este archivo lo hice para levantar la app web con Flask y mostrar rutas en el mapa.
-# Aquí conecto todo: el grafo, la búsqueda y la visualización.
-
-import sys
+"""
+Aplicación web en Flask: recibe un origen y un destino, ejecuta el algoritmo elegido
+sobre el grafo vial de San Isidro y muestra la ruta en un mapa interactivo de Folium.
+"""
 import os
+import sys
+
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-from flask import Flask, render_template, request
+
+import folium
 import osmnx as ox
+from flask import Flask, render_template, request
+
 from agent.osm_data import cargar_grafo
-from agent.search_agent import buscar_ruta_dijkstra
+from agent.search_agent import ALGORITMOS
+from config import DEBUG
+
+NOMBRES = {"a_estrella": "A*", "dijkstra": "Dijkstra"}
 
 app = Flask(__name__)
 
 G = cargar_grafo()
 
+
+def _nodo(texto):
+    """Convierte 'latitud,longitud' en el nodo más cercano de la red, o toma el texto como ID de nodo."""
+    if "," in texto:
+        latitud, longitud = map(float, texto.split(","))
+        return ox.distance.nearest_nodes(G, longitud, latitud)
+    return int(texto)
+
+
+def _mapa(ruta):
+    puntos = [(G.nodes[n]['y'], G.nodes[n]['x']) for n in ruta]
+    mapa = folium.Map(location=puntos[0], zoom_start=15)
+    folium.Marker(puntos[0], popup="Origen", icon=folium.Icon(color='green')).add_to(mapa)
+    folium.Marker(puntos[-1], popup="Destino", icon=folium.Icon(color='red')).add_to(mapa)
+    folium.PolyLine(puntos, color="blue", weight=5, opacity=0.7).add_to(mapa)
+    return mapa._repr_html_()
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
-    """
-    Vista principal de la app web. Aquí el usuario ingresa origen y destino,
-    y se muestra la ruta óptima en el mapa.
-    """
     result = None
     map_html = None
+    algoritmo = request.form.get("algorithm", "a_estrella")
     if request.method == "POST":
-        origen = request.form.get("origin", "")
-        destino = request.form.get("destination", "")
+        origen = request.form.get("origin", "").strip()
+        destino = request.form.get("destination", "").strip()
         try:
-            # Validación básica de entrada
+            if G is None:
+                raise ValueError("No se pudo cargar el grafo vial.")
             if not origen or not destino:
                 raise ValueError("Debes ingresar ambos puntos.")
-            # Si se ingresan coordenadas
-            if "," in origen and "," in destino:
-                lat_o, lon_o = map(float, origen.split(","))
-                lat_d, lon_d = map(float, destino.split(","))
-                nodo_origen = ox.distance.nearest_nodes(G, lon_o, lat_o)
-                nodo_destino = ox.distance.nearest_nodes(G, lon_d, lat_d)
+            if algoritmo not in ALGORITMOS:
+                raise ValueError("Algoritmo no reconocido.")
+            resultado = ALGORITMOS[algoritmo](G, _nodo(origen), _nodo(destino))
+            if resultado.encontrada:
+                result = (f"Ruta óptima con {NOMBRES[algoritmo]}: {resultado.costo_m:,.0f} m, "
+                          f"{len(resultado.ruta)} nodos en la ruta y "
+                          f"{resultado.nodos_expandidos} nodos expandidos durante la búsqueda.")
+                map_html = _mapa(resultado.ruta)
             else:
-                # Si se ingresa el id del nodo
-                nodo_origen = int(origen)
-                nodo_destino = int(destino)
-            ruta = buscar_ruta_dijkstra(G, nodo_origen, nodo_destino)
-            if ruta:
-                result = f"Ruta óptima entre {nodo_origen} y {nodo_destino} ({len(ruta)} pasos)"
-                import folium
-                puntos = [(G.nodes[n]['y'], G.nodes[n]['x']) for n in ruta]
-                m = folium.Map(location=puntos[0], zoom_start=15)
-                folium.Marker(puntos[0], popup="Origen", icon=folium.Icon(color='green')).add_to(m)
-                folium.Marker(puntos[-1], popup="Destino", icon=folium.Icon(color='red')).add_to(m)
-                folium.PolyLine(puntos, color="blue", weight=5, opacity=0.7).add_to(m)
-                map_html = m._repr_html_()
-            else:
-                result = "No se pudo encontrar una ruta válida."
+                result = "No existe una ruta entre los puntos indicados dentro de la red del distrito."
         except Exception as e:
             result = f"Error: {e}"
-    return render_template("index.html", result=result, map_html=map_html)
+    return render_template("index.html", result=result, map_html=map_html,
+                           algoritmo=algoritmo, nombres=NOMBRES)
+
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=DEBUG)
